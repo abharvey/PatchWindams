@@ -88,11 +88,13 @@ tests of the current engines and implementation tests for the Windows app.
 - Provide syntax coloring for supported languages, configurable monospace
   font and size, and keyboard shortcuts for common actions.
 - Recognize `.java` case-insensitively and use Java-specific vocabulary,
-  primitive types, annotations, strings/characters, numbers, comments, and
-  method-name heuristics. Existing languages retain their basic shared lexer.
-  The current lexer is line-based; multiline state and semantic parsing are
-  outside this implementation. Maintain the exact inventory and backlog in
-  `docs/syntax-highlighting.md`, including C#, Kotlin, VB.NET, and PHP.
+  primitive types, annotations, literals, comments, and method-name heuristics.
+  Recognize `.php` case-insensitively and color PHP tags, variables, keywords,
+  types, function names, literals, and comments. Other supported languages,
+  including standalone `.html`, retain their basic shared lexer. The lexer is
+  line-based; mixed PHP/HTML, `.phtml`, multiline state, and semantic parsing are
+  outside this implementation. See `docs/syntax-highlighting.md` for the
+  inventory and backlog.
 - Keep a visible, high-contrast caret in read-only code so keyboard navigation
   and Shift-based selection remain discoverable.
 - Selecting a complete identifier highlights exact case-sensitive text matches

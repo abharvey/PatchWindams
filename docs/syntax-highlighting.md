@@ -6,13 +6,14 @@ extension selects the coloring rules automatically; unknown extensions stay plai
 
 ## Current inventory
 
-Java now has its own keyword, primitive-type, annotation, literal, and identifier
-rules. All other recognized languages use the original lightweight shared lexer.
+Java and PHP have language-specific rules. All other recognized languages use
+the original lightweight shared lexer.
 Recognition is not a claim of complete grammar support.
 
 | Language or format | Recognized extensions | Current level |
 | --- | --- | --- |
 | Java | `.java` | Java-specific, line-based coloring |
+| PHP | `.php` | PHP-specific, line-based coloring |
 | C# | `.cs` | Basic shared lexer |
 | C | `.c`, `.h` | Basic shared lexer |
 | C++ | `.cc`, `.cpp`, `.hpp`; `.h` is shared with C | Basic shared lexer |
@@ -50,10 +51,22 @@ implemented. Contextual words and capitalized identifiers are colored heuristica
 These limits also matter in a diff: removed and added lines can belong to different
 source versions, so future multiline support must track the two sides separately.
 
+## PHP coverage
+
+- Case-insensitive `.php` detection and coloring for `<?php`, `<?=`, and `?>`.
+- PHP keywords and built-in type names matched case-insensitively, plus
+  highlighting for `$variables` and function names.
+- Quoted strings, numbers, and `//`, `#`, and `/* */` comments on the current line.
+  `#[` starts a PHP attribute, not a comment.
+- Tested with `Fixtures/syntax/php/ReviewExample.php` and in the Windows code view.
+
+Each line of a `.php` file is treated as PHP code. Switching between HTML and
+PHP, multiline comment/string continuation, and heredoc/nowdoc are not supported.
+`.phtml` stays plain text. Standalone `.html` keeps the existing shared lexer.
+
 ## Requested language backlog
 
-Java is the immediate addition. The following languages are requested for future
-work; existing basic coloring should be improved rather than described as absent.
+The following additions and improvements are requested for future work.
 
 | Language | Next work |
 | --- | --- |
@@ -62,7 +75,7 @@ work; existing basic coloring should be improved rather than described as absent
 | VB.NET | Add `.vb`; case-insensitive vocabulary, apostrophe/REM comments, doubled-quote strings |
 | Go | Dedicated vocabulary, built-in types, raw strings, multiline comments |
 | Rust | Dedicated vocabulary, lifetimes, macros, raw strings, nested block comments |
-| PHP | Add `.php` / `.phtml`; variables, PHP tags, comments, heredoc/nowdoc, mixed markup |
+| PHP | Reuse PHP token rules in mixed PHP/HTML; add `.phtml`, multiline comments/strings, and heredoc/nowdoc |
 | C# | Dedicated vocabulary, attributes, generics, interpolated/verbatim/raw strings; consider `.csx` |
 | Kotlin | Add `.kt` / `.kts`; nullable types, annotations, string templates, raw strings, nested comments |
 
