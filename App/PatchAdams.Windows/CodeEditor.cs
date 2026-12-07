@@ -463,7 +463,7 @@ internal sealed partial class CodeEditor : RichTextBox
                 SyntaxTokenKind.String => String,
                 SyntaxTokenKind.Number => Number,
                 SyntaxTokenKind.Keyword => Keyword,
-                SyntaxTokenKind.Type => Type,
+                SyntaxTokenKind.Type or SyntaxTokenKind.Variable => Type,
                 SyntaxTokenKind.Function => Function,
                 _ => Plain
             };

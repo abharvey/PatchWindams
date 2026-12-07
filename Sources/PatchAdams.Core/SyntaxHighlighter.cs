@@ -9,7 +9,8 @@ public enum SyntaxTokenKind
     Function,
     String,
     Number,
-    Comment
+    Comment,
+    Variable
 }
 
 public sealed record SyntaxToken(int Start, int Length, SyntaxTokenKind Kind);
@@ -21,7 +22,7 @@ public static class SyntaxHighlighter
     {
         ".go", ".rs", ".py", ".swift", ".zig", ".js", ".jsx", ".ts", ".tsx", ".c", ".h", ".cc",
         ".cpp", ".hpp", ".cs", ".sh", ".bash", ".yaml", ".yml", ".toml", ".json", ".md", ".markdown",
-        ".css", ".html", ".xml", ".java"
+        ".css", ".html", ".xml", ".java", ".php"
     };
 
     private const string Keywords =
@@ -44,6 +45,32 @@ public static class SyntaxHighlighter
         @"(?<function>(?<![\w$])[\p{L}_$][\p{L}\p{Nd}_$]*(?=\s*\())",
         RegexOptions.CultureInvariant);
 
+    private const string PhpKeywords =
+        "abstract|and|as|break|case|catch|class|clone|const|continue|declare|default|die|do|echo|else|elseif|empty|" +
+        "enddeclare|endfor|endforeach|endif|endswitch|endwhile|enum|eval|exit|extends|false|final|finally|fn|for|foreach|" +
+        "function|global|goto|if|implements|include|include_once|instanceof|insteadof|interface|isset|list|match|" +
+        "namespace|new|null|or|parent|print|private|protected|public|readonly|require|require_once|return|self|static|" +
+        "switch|throw|trait|true|try|unset|use|var|while|xor|yield";
+    private const string PhpTypes =
+        "array|bool|callable|float|int|iterable|mixed|never|object|string|void";
+    private const string PhpIdentifier = @"[a-z_\u0080-\uFFFF][a-z0-9_\u0080-\uFFFF]*";
+    private const string PhpIdentifierPart = @"[a-z0-9_\u0080-\uFFFF]";
+
+    // PHP code rules only: a future template lexer can reuse these for PHP spans.
+    // No state is carried between lines, and #[ starts an attribute, not a comment.
+    private static readonly Regex PhpTokens = new(
+        @"(?<comment>(?://|#(?!\[)).*?(?=\?>|$)|/\*.*?(?:\*/|$))|" +
+        @"(?<string>""(?:\\.|[^""\\])*""?|'(?:\\.|[^'\\])*'?|`(?:\\.|[^`\\])*`?)|" +
+        @"(?<keyword><\?php(?=\s|$)|<\?=|\?>)|" +
+        $@"(?<variable>\${PhpIdentifier})|" +
+        $@"(?<!{PhpIdentifierPart})(?:" +
+        @"(?<number>0x[0-9a-f_]+|0b[01_]+|0o[0-7_]+|" +
+        $@"(?:[0-9][0-9_]*(?:\.[0-9_]*)?|\.[0-9][0-9_]*)(?:e[+-]?[0-9][0-9_]*)?)(?!{PhpIdentifierPart})|" +
+        $@"(?<type>{PhpTypes})(?!{PhpIdentifierPart})|" +
+        $@"(?<keyword>{PhpKeywords})(?!{PhpIdentifierPart})|" +
+        $@"(?<function>{PhpIdentifier})(?=\s*\())",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
     public static string LanguageForPath(string path)
     {
         var extension = Path.GetExtension(path);
@@ -55,8 +82,9 @@ public static class SyntaxHighlighter
         if (!SupportedExtensions.Contains(language))
             return [];
         if (language.Equals(".java", StringComparison.OrdinalIgnoreCase))
-            return JavaTokens.Matches(line)
-                .Select(match => new SyntaxToken(match.Index, match.Length, Classify(match))).ToArray();
+            return ClassifyMatches(JavaTokens.Matches(line));
+        if (language.Equals(".php", StringComparison.OrdinalIgnoreCase))
+            return ClassifyMatches(PhpTokens.Matches(line));
         var comment = language is ".py" or ".sh" or ".bash" or ".yaml" or ".yml" or ".toml" or ".rb" or ".pl"
             ? @"(?<comment>\#.*$)|"
             : @"(?<comment>//.*$|/\*.*?\*/)|";
@@ -66,15 +94,17 @@ public static class SyntaxHighlighter
                       $@"(?<keyword>\b(?:{Keywords})\b)|" +
                       @"(?<type>\b[A-Z][A-Za-z0-9_]*\b)|" +
                       @"(?<function>\b[A-Za-z_][A-Za-z0-9_]*(?=\s*\())";
-        return Regex.Matches(line, pattern, RegexOptions.CultureInvariant)
-            .Select(match => new SyntaxToken(match.Index, match.Length, Classify(match)))
-            .ToArray();
+        return ClassifyMatches(Regex.Matches(line, pattern, RegexOptions.CultureInvariant));
     }
+
+    private static SyntaxToken[] ClassifyMatches(MatchCollection matches) =>
+        matches.Select(match => new SyntaxToken(match.Index, match.Length, Classify(match))).ToArray();
 
     private static SyntaxTokenKind Classify(Match match)
     {
         if (match.Groups["comment"].Success) return SyntaxTokenKind.Comment;
         if (match.Groups["string"].Success) return SyntaxTokenKind.String;
+        if (match.Groups["variable"].Success) return SyntaxTokenKind.Variable;
         if (match.Groups["number"].Success) return SyntaxTokenKind.Number;
         if (match.Groups["keyword"].Success) return SyntaxTokenKind.Keyword;
         if (match.Groups["type"].Success) return SyntaxTokenKind.Type;

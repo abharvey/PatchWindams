@@ -39,6 +39,8 @@ var tests = new (string Name, Action Run)[]
     ("syntax highlighter identifies code tokens by extension", DiffEngineTests.SyntaxTokensAreClassified),
     ("Java fixture colors keywords, types, annotations, literals, and methods", JavaSyntaxTests.FixtureUsesJavaVocabularyAndLiterals),
     ("Java lexical rules stay isolated and respect identifier boundaries", JavaSyntaxTests.JavaRulesStayIsolatedAndRespectBoundaries),
+    ("PHP fixture colors tags, keywords, variables, literals, and comments", PhpSyntaxTests.FixtureUsesPhpVocabularyAndLiterals),
+    ("PHP lexical rules stay isolated and respect exact token boundaries", PhpSyntaxTests.PhpRulesStayIsolatedAndRespectBoundaries),
     ("recognized language extensions match the support inventory", JavaSyntaxTests.RecognizedLanguagesRemainAvailable),
     ("identifier fixture matches exact whole words on each line", IdentifierOccurrenceTests.FixtureFindsExactWholeWords),
     ("identifier matching preserves literal boundaries and Unicode", IdentifierOccurrenceTests.BoundariesAndSelectionRulesAreLiteral),

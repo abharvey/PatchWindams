@@ -32,6 +32,11 @@ internal static partial class Program
         window.Show();
         try
         {
+            if (args.SequenceEqual(["--syntax-highlighting-only"]))
+            {
+                RunSyntaxHighlightingTests();
+                return 0;
+            }
             var scrollbarsOnly = args.SequenceEqual(["--scrollbars-only"]);
             var perPatchFilesOnly = args.SequenceEqual(["--per-patch-files-only"]);
             RunNavigationTests(window, loadOnly: scrollbarsOnly || perPatchFilesOnly);
@@ -52,6 +57,7 @@ internal static partial class Program
             RunReviewerFeedbackTests(window);
             RunRemoveFindingTests(window);
             RunPerPatchFileTests(window);
+            RunSyntaxHighlightingTests();
             Console.WriteLine("PASS WPF navigation, scrollbars, copy code, deferred processing, disconnected selections, reviewer feedback, finding removal, and per-patch files.");
             return 0;
         }

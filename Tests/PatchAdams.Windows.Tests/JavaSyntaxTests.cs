@@ -67,12 +67,12 @@ static class JavaSyntaxTests
     {
         foreach (var extension in new[]
                  {
-                     ".java", ".cs", ".c", ".h", ".cc", ".cpp", ".hpp", ".go", ".rs",
+                     ".java", ".php", ".cs", ".c", ".h", ".cc", ".cpp", ".hpp", ".go", ".rs",
                      ".py", ".swift", ".zig", ".js", ".jsx", ".ts", ".tsx", ".sh", ".bash",
                      ".yaml", ".yml", ".toml", ".json", ".md", ".markdown", ".css", ".html", ".xml"
                  })
             Assert.Equal(extension, SyntaxHighlighter.LanguageForPath("file" + extension), extension + " recognized");
-        foreach (var extension in new[] { ".kt", ".kts", ".vb", ".php" })
+        foreach (var extension in new[] { ".kt", ".kts", ".vb", ".phtml" })
             Assert.Equal("text", SyntaxHighlighter.LanguageForPath("file" + extension), extension + " remains a documented backlog item");
     }
 }
